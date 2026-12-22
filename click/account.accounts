@@ -1,0 +1,7 @@
+{
+    "plugin": {
+        "name": "Sailslack",
+        "icon": "share/icons/hicolor/256x256/apps/harbour-sailslack.png",
+        "qml": "account"
+    }
+}

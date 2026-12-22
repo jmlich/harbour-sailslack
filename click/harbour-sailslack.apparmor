@@ -1,9 +1,5 @@
 {
-    "policy_groups": [
-        "connectivity",
-        "content_exchange",
-        "networking",
-        "push-notification-client"
-    ],
+    "template": "unconfined",
+    "policy_groups": [],
     "policy_version": "@APPARMOR_POLICY@"
 }

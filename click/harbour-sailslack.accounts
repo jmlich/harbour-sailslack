@@ -1,0 +1,9 @@
+{
+    "services": [
+        {
+            "provider": "io.github.danvratil.harbour-sailslack_account",
+            "name": "Sailslack",
+            "description": "Notifications while Sailslack is closed"
+        }
+    ]
+}

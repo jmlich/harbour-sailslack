@@ -13,6 +13,44 @@
 #include "sailslack_adaptor.h"
 #include "slackclientconfig.h"
 
+#ifdef UUITK_EDITION
+// lomiri-account-polld runs the plugins listed in this file. Two bugs of Ubuntu Touch 24.04 stop a plugin added by
+// the click hook: the hook links it into a folder that the service does not read, and the service starts it with
+// aa-exec-click, which refuses to run while Xwayland runs. So the app, which is unconfined, adds its plugin itself,
+// unconfined. The hook script rewrites the file when a package with that hook is installed; the next start adds the
+// plugin again.
+static void registerPollPlugin()
+{
+    const QString path = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+        + "/lomiri-account-polld/plugin_data.json";
+    QJsonObject plugins;
+    QFile file(path);
+    if (file.open(QIODevice::ReadOnly)) {
+        plugins = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+    }
+
+    const QJsonObject plugin {
+        { "exec", QCoreApplication::applicationDirPath() + "/sailslack-poll" },
+        { "appId", CLICK_NAME "_harbour-sailslack" },
+        { "profile", "unconfined" },
+        { "needsAuthData", false },
+    };
+    if (plugins.value(CLICK_NAME "_poll") == plugin) {
+        return;
+    }
+    plugins.insert(CLICK_NAME "_poll", plugin);
+
+    QDir().mkpath(QFileInfo(path).path());
+    QSaveFile output(path);
+    if (!output.open(QIODevice::WriteOnly) || output.write(QJsonDocument(plugins).toJson()) < 0 || !output.commit()) {
+        qWarning() << "Cannot register the poll plugin in" << path << output.errorString();
+        return;
+    }
+    qDebug() << "Poll plugin registered in" << path;
+}
+#endif
+
 int main(int argc, char *argv[])
 {
 #ifdef MER_EDITION_SAILFISH
@@ -77,6 +115,8 @@ int main(int argc, char *argv[])
         // A tapped notification starts the app with the URL; UrlOpener.qml gets the URL when the app runs already
         appEngine->rootContext()->setContextProperty("notificationListener", listener.data());
         appEngine->load(QUrl("qrc:/UrlOpener.qml"));
+        registerPollPlugin();
+        appEngine->load(QUrl("qrc:/PollAccount.qml"));
         if (QCoreApplication::arguments().size() > 1) {
             listener->openUrl(QCoreApplication::arguments().at(1));
         }

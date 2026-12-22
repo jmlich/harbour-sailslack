@@ -2,5 +2,6 @@
     <qresource prefix="/">
         <file alias="qtquickcontrols2.conf">qtquickcontrols2.conf</file>
         <file alias="UrlOpener.qml">UrlOpener.qml</file>
+        <file alias="PollAccount.qml">PollAccount.qml</file>
     </qresource>
 </RCC>

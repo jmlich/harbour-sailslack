@@ -7,7 +7,12 @@
         "harbour-sailslack": {
             "apparmor": "harbour-sailslack.apparmor",
             "desktop": "harbour-sailslack.desktop",
-            "urls": "harbour-sailslack.url-dispatcher"
+            "urls": "harbour-sailslack.url-dispatcher",
+            "accounts": "harbour-sailslack.accounts"
+        },
+        "account": {
+            "apparmor": "account.apparmor",
+            "accounts": "account.accounts"
         },
         "push": {
             "apparmor": "push-helper.apparmor",

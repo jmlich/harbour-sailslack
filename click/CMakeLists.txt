@@ -28,8 +28,18 @@ install(FILES
     harbour-sailslack.url-dispatcher
     push-helper.apparmor
     push-helper.json
+    harbour-sailslack.accounts
+    account.accounts
+    account.apparmor
     DESTINATION /)
+install(DIRECTORY account DESTINATION /)
 
 # The push service shows a notification only through a helper in the package
 add_executable(push-helper push-helper.cpp)
 install(TARGETS push-helper RUNTIME DESTINATION /)
+
+# lomiri-account-polld starts it every 5 minutes, also while the phone sleeps; the app registers it at start
+find_package(Qt5 COMPONENTS Core Network REQUIRED)
+add_executable(sailslack-poll sailslack-poll.cpp)
+target_link_libraries(sailslack-poll Qt5::Core Qt5::Network)
+install(TARGETS sailslack-poll RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
