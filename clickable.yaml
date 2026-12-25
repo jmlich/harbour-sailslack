@@ -6,3 +6,5 @@ kill: harbour-sailslack
 builder: cmake
 build_args:
 - -DFLAVOR=uuitk
+# The app is unconfined (poll plugin), which click-review rejects
+ignore_review_errors: true
