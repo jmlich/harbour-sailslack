@@ -1,0 +1,5 @@
+{
+    "exec": "bin/sailslack-poll",
+    "app_id": "io.github.danvratil.harbour-sailslack_harbour-sailslack",
+    "needs_authentication_data": false
+}

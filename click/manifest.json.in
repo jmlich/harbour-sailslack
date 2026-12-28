@@ -17,6 +17,10 @@
         "push": {
             "apparmor": "push-helper.apparmor",
             "push-helper": "push-helper.json"
+        },
+        "poll": {
+            "apparmor": "sailslack-poll.apparmor",
+            "account-polld": "sailslack-poll.json"
         }
     },
     "version": "@PROJECT_VERSION@",

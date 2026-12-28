@@ -31,6 +31,8 @@ install(FILES
     harbour-sailslack.accounts
     account.accounts
     account.apparmor
+    sailslack-poll.apparmor
+    sailslack-poll.json
     DESTINATION /)
 install(DIRECTORY account DESTINATION /)
 
@@ -38,7 +40,7 @@ install(DIRECTORY account DESTINATION /)
 add_executable(push-helper push-helper.cpp)
 install(TARGETS push-helper RUNTIME DESTINATION /)
 
-# lomiri-account-polld starts it every 5 minutes, also while the phone sleeps; the app registers it at start
+# lomiri-account-polld starts it every 5 minutes, also while the phone sleeps; the poll hook and the app register it
 find_package(Qt5 COMPONENTS Core Network REQUIRED)
 add_executable(sailslack-poll sailslack-poll.cpp)
 target_link_libraries(sailslack-poll Qt5::Core Qt5::Network)
