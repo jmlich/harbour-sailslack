@@ -62,6 +62,7 @@ QtObject {
     property string iconClear: "image://theme/icon-m-clear"
     property string iconClose: "image://theme/icon-m-dismiss"
     property string iconDelete: "image://theme/icon-m-delete"
+    property string iconNotificationsOff: "image://theme/icon-m-speaker-mute"
     property string iconEdit: "image://theme/icon-m-edit"
     property string iconEditClear: "image://theme/icon-m-clear"
     property string iconFavorite: "image://theme/icon-m-favorite"

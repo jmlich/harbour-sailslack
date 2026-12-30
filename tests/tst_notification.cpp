@@ -75,6 +75,7 @@ private slots:
     void openUnknownUrl_data();
     void openUnknownUrl();
     void postal();
+    void allMessages();
     void connectivity();
     void portal();
 };
@@ -143,6 +144,52 @@ void TestNotification::postal()
     postal.calls.clear();
     client.setActiveWindow("C1");
     QCOMPARE(postal.calls, QStringList({ "ClearPersistent", appId, "C1" }));
+#endif
+}
+
+void TestNotification::allMessages()
+{
+#ifndef UUITK_EDITION
+    QSKIP("Only Ubuntu Touch has the Postal service");
+#else
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected())
+        QSKIP("No session bus");
+
+    Postal postal;
+    QVERIFY(bus.registerObject("/com/lomiri/Postal/io_2egithub_2edanvratil_2eharbour_2dsailslack", &postal,
+        QDBusConnection::ExportAllSlots));
+    QVERIFY(bus.registerService("com.lomiri.Postal"));
+
+    SlackClient client("T1");
+    client.getConfig()->setUserId("U1");
+    client.handleStreamMessage(QJsonObject {
+        { "type", "channel_joined" }, { "channel", QJsonObject { { "id", "C1" }, { "name", "general" } } } });
+    const QJsonObject message { { "type", "message" }, { "channel", "C1" }, { "user", "U2" }, { "text", "Hi all" },
+        { "ts", "1766000000.000100" } };
+
+    // Off: a channel message without a mention gives no notification
+    client.handleStreamMessage(message);
+    QCOMPARE(postal.calls.size(), 0);
+
+    // On: every channel message, once (Slack's own notification of the channel is skipped), not the own message
+    client.getConfig()->setNotifyAllMessages(true);
+    client.handleStreamMessage(message);
+    QCOMPARE(postal.calls.size(), 6);
+    const QJsonObject card = QJsonDocument::fromJson(postal.calls.at(5).toUtf8()).object().value("notification").toObject().value("card").toObject();
+    QCOMPARE(card.value("body").toString(), QString("Hi all"));
+    postal.calls.clear();
+    client.handleStreamMessage(QJsonObject {
+        { "type", "desktop_notification" }, { "channel", "C1" }, { "subtitle", "general" }, { "content", "Hi all" } });
+    QCOMPARE(postal.calls.size(), 0);
+    QJsonObject own = message;
+    own.insert("user", "U1");
+    client.handleStreamMessage(own);
+    QCOMPARE(postal.calls.size(), 0);
+
+    client.getConfig()->setNotifyAllMessages(false);
+    bus.unregisterService("com.lomiri.Postal");
+    bus.unregisterObject("/com/lomiri/Postal/io_2egithub_2edanvratil_2eharbour_2dsailslack");
 #endif
 }
 

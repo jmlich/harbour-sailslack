@@ -72,6 +72,7 @@ int main(int argc, char* argv[])
     for (const QString& team : teams) {
         const QString token = appSettings.value(team + "/accessToken").toString();
         const QString userId = appSettings.value(team + "/userId").toString();
+        const bool notifyAllMessages = appSettings.value(team + "/notifyAllMessages", false).toBool();
         if (token.isEmpty() || userId.isEmpty()) {
             continue;
         }
@@ -89,7 +90,7 @@ int main(int argc, char* argv[])
 
         QNetworkReply* reply = network.get(request);
         pending++;
-        QObject::connect(reply, &QNetworkReply::finished, [&, reply, team, userId]() {
+        QObject::connect(reply, &QNetworkReply::finished, [&, reply, team, userId, notifyAllMessages]() {
             reply->deleteLater();
             pending--;
             const QJsonObject response = QJsonDocument::fromJson(reply->readAll()).object();
@@ -115,7 +116,7 @@ int main(int argc, char* argv[])
                     const QJsonObject channel = message.value("channel").toObject();
                     const QString text = message.value("text").toString();
                     const bool direct = channel.value("is_im").toBool() || channel.value("is_mpim").toBool();
-                    if (!direct && !text.contains("<@" + userId + ">")) {
+                    if (!notifyAllMessages && !direct && !text.contains("<@" + userId + ">")) {
                         continue;
                     }
                     found++;

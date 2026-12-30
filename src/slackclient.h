@@ -188,6 +188,7 @@ private:
     void parseChatClose(QJsonObject message);
     void parsePresenceChange(QJsonObject message);
     void parseNotification(QJsonObject message);
+    void notifyChannelMessage(QJsonObject message);
 
     QVariantList parseMessages(const QJsonObject data);
     QVariantMap getMessageData(const QJsonObject message);

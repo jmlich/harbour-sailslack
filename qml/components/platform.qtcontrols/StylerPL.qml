@@ -59,6 +59,8 @@ QtObject {
     property string iconClear: "edit-clear-all-symbolic"
     property string iconClose: "window-close-symbolic"
     property string iconDelete: "edit-delete-symbolic"
+    property string iconNotifications: "notifications"
+    property string iconNotificationsOff: "notifications-disabled"
     property string iconDown: "go-down-symbolic"
     property string iconEdit: "document-edit-symbolic"
     property string iconEditClear: "edit-clear-symbolic"

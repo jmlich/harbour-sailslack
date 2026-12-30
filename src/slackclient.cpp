@@ -354,6 +354,7 @@ void SlackClient::handleStreamMessage(QJsonObject message) {
         } else {
             storage.appendChannelMessage(message.value("channel").toString(), getMessageData(message));
             parseMessageUpdate(message);
+            notifyChannelMessage(message);
         }
     }
     else if (type == "group_marked" || type == "channel_marked" || type == "im_marked" || type == "mpim_marked") {
@@ -503,6 +504,24 @@ void SlackClient::parsePresenceChange(QJsonObject message) {
     }
 }
 
+// With "notify all messages", a message in a channel (public or private) gets its notification here, a mention too
+void SlackClient::notifyChannelMessage(QJsonObject message)
+{
+    QString channelId = message.value("channel").toString();
+    QString type = storage.channel(channelId).value("type").toString();
+    if (!config->getNotifyAllMessages() || (type != "channel" && type != "group")) {
+        return;
+    }
+    if (message.value("user").toString() == config->getUserId() || !message.value("subtype").toString().isEmpty()) {
+        return;
+    }
+    if (!appActive || activeWindow != channelId) {
+        QString channel = storage.channel(channelId).value("name").toString();
+        QString title = QString(tr("in %1 @ %2")).arg(channel).arg(config->getTeamName());
+        sendNotification(channelId, title, message.value("text").toString());
+    }
+}
+
 void SlackClient::parseNotification(QJsonObject message) {
   QString teamName = config->getTeamName();
   QString channel = message.value("subtitle").toString();
@@ -510,6 +529,11 @@ void SlackClient::parseNotification(QJsonObject message) {
 
   QString channelId = message.value("channel").toString();
   QString title;
+
+  QString type = storage.channel(channelId).value("type").toString();
+  if (config->getNotifyAllMessages() && (type == "channel" || type == "group")) {
+      return;
+  }
 
   if (channelId.startsWith("C") || channelId.startsWith("G")) {
       title = QString(tr("in %1 @ %2")).arg(channel).arg(teamName);

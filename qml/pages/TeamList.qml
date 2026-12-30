@@ -40,6 +40,14 @@ PageListPL {
 
         menu: ContextMenuPL {
             ContextMenuItemPL {
+                iconName: model.client.config.notifyAllMessages ? styler.iconNotificationsOff : styler.iconNotifications
+                text: model.client.config.notifyAllMessages ? qsTr("Notify only direct messages and mentions")
+                                                            : qsTr("Notify all messages")
+                onClicked: {
+                    model.client.config.notifyAllMessages = !model.client.config.notifyAllMessages
+                }
+            }
+            ContextMenuItemPL {
                 iconName: styler.iconDelete
                 text: qsTr("Logout from this Workspace")
                 onClicked: {

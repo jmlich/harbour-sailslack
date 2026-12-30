@@ -12,6 +12,7 @@ class SlackClientConfig : public QObject
     Q_PROPERTY(QString userId READ getUserId WRITE setUserId NOTIFY userIdChanged)
     Q_PROPERTY(QString teamId READ getTeamId WRITE setTeamId NOTIFY teamIdChanged)
     Q_PROPERTY(QString teamName READ getTeamName WRITE setTeamName NOTIFY teamNameChanged)
+    Q_PROPERTY(bool notifyAllMessages READ getNotifyAllMessages WRITE setNotifyAllMessages NOTIFY notifyAllMessagesChanged)
 public:
     explicit SlackClientConfig(const QString &team, QObject *parent = 0);
 
@@ -31,6 +32,10 @@ public:
     QString getTeamName() const;
     void setTeamName(const QString &teamName);
 
+    // false: only direct messages and mentions
+    bool getNotifyAllMessages() const;
+    void setNotifyAllMessages(bool notifyAllMessages);
+
     static void clearWebViewCache();
 
 signals:
@@ -38,6 +43,7 @@ signals:
     void userIdChanged(const QString &userId);
     void teamIdChanged(const QString &teamId);
     void teamNameChanged(const QString &teamName);
+    void notifyAllMessagesChanged(bool notifyAllMessages);
 
 private:
     QSettings settings;
@@ -45,6 +51,7 @@ private:
     QString userId;
     QString teamId;
     QString teamName;
+    bool notifyAllMessages;
 };
 
 #endif // SLACKCLIENTCONFIG_H

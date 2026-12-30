@@ -26,6 +26,7 @@ SlackClientConfig::SlackClientConfig(const QString &team, QObject *parent)
     userId = settings.value("userId").toString();
     teamId = settings.value("teamId").toString();
     teamName = settings.value("teamName").toString();
+    notifyAllMessages = settings.value("notifyAllMessages", false).toBool();
 }
 
 QString SlackClientConfig::getAccessToken() const {
@@ -49,10 +50,13 @@ void SlackClientConfig::clear() {
     teamId.clear();
     settings.remove("teamName");
     teamName.clear();
+    settings.remove("notifyAllMessages");
+    notifyAllMessages = false;
     Q_EMIT userIdChanged(userId);
     Q_EMIT accessTokenChanged(accessToken);
     Q_EMIT teamIdChanged(teamId);
     Q_EMIT teamNameChanged(teamName);
+    Q_EMIT notifyAllMessagesChanged(notifyAllMessages);
 }
 
 QString SlackClientConfig::getUserId() const {
@@ -99,5 +103,19 @@ void SlackClientConfig::clearWebViewCache() {
         if (webData.exists()) {
             webData.removeRecursively();
         }
+    }
+}
+
+bool SlackClientConfig::getNotifyAllMessages() const
+{
+    return notifyAllMessages;
+}
+
+void SlackClientConfig::setNotifyAllMessages(bool notifyAllMessages)
+{
+    if (this->notifyAllMessages != notifyAllMessages) {
+        this->notifyAllMessages = notifyAllMessages;
+        settings.setValue("notifyAllMessages", this->notifyAllMessages);
+        Q_EMIT notifyAllMessagesChanged(this->notifyAllMessages);
     }
 }
